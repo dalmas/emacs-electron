@@ -35,6 +35,9 @@
       "dist-renderer/**/*",
       "package.json"
     ],
+    "asarUnpack": [
+      "node_modules/node-pty/**/*.node"
+    ],
     "linux": {
       "category": "Utility",
       "target": [
