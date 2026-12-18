@@ -38,6 +38,8 @@ git push origin v0.1.0
 
 The workflow also supports manual runs from the **Actions → Release** page when given an existing `v*` tag. It builds each platform installer and creates a **draft** GitHub Release with the artifacts attached; review and publish the draft when ready. The installers are unsigned, and GNU Emacs is a separate prerequisite that must be installed on the target machine and available on `PATH`.
 
+The Linux AppImage is built on Ubuntu 22.04 to keep its native `node-pty` addon compatible with older glibc-based distributions.
+
 The app starts Emacs in the home directory. Emacs’s normal configuration is loaded. Emacs terminal colors are rendered by xterm.js; the terminal background is transparent so Emacs-provided background colors can show through. Set the default Emacs face in your Emacs configuration to customize its colors, for example:
 
 ```elisp
