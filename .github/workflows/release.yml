@@ -30,7 +30,7 @@ jobs:
           - platform: macos-latest
             electron_target: "--mac dmg"
             artifact_glob: release/*.dmg
-          - platform: windows-latest
+          - platform: windows-2022
             electron_target: "--win nsis"
             artifact_glob: release/*.exe
 
