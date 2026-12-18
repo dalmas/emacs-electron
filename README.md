@@ -75,3 +75,5 @@ GNU Emacs (-nw)
 ## Project scope
 
 The current milestone is the Emacs-in-a-terminal proof of concept. It does not yet expose Emacs buffers, faces, overlays, or completion UI as structured web components. A future custom protocol could provide those richer UI integrations while retaining the PTY implementation as a fallback.
+
+For a longer-term native frame backend proposal, see [doc/electron-gui-backend.md](doc/electron-gui-backend.md).
