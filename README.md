@@ -6,11 +6,11 @@ This is a terminal-based prototype, not a native web editor: Emacs still owns th
 
 ## Requirements
 
-- Node.js 18 or newer and npm
+- Node.js 22 or newer and npm
 - GNU Emacs available as `emacs` on `PATH`
 - A desktop environment supported by Electron
 
-The current PTY launcher uses `/usr/bin/env`, so the implementation is Unix/Linux-focused.
+The launcher expects GNU Emacs to be available as `emacs` on `PATH` (on Windows, `emacs.exe` must be on `PATH`).
 
 ## Run
 
@@ -24,6 +24,19 @@ npm start
 ```sh
 npm run build
 ```
+
+## Desktop releases
+
+Pull requests and pushes to `main` run a build on Linux, macOS, and Windows.
+
+The GitHub Actions workflow builds an AppImage for Linux, a DMG for macOS, and an NSIS installer for Windows. To start a release, push a version tag:
+
+```sh
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+The workflow also supports manual runs from the **Actions → Release** page when given an existing `v*` tag. It builds each platform installer and creates a **draft** GitHub Release with the artifacts attached; review and publish the draft when ready. The installers are unsigned, and GNU Emacs is a separate prerequisite that must be installed on the target machine and available on `PATH`.
 
 The app starts Emacs in the home directory. Emacs’s normal configuration is loaded. Emacs terminal colors are rendered by xterm.js; the terminal background is transparent so Emacs-provided background colors can show through. Set the default Emacs face in your Emacs configuration to customize its colors, for example:
 

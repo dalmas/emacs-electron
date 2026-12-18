@@ -8,7 +8,8 @@ The current app is a working Emacs-in-a-terminal prototype. Keep the PTY/xterm.j
 - [ ] Improve startup diagnostics for missing Emacs, PTY spawn failures, and renderer load failures.
 - [ ] Verify keyboard shortcuts and mouse behavior across Linux desktop environments; document platform-specific limitations.
 - [ ] Exercise copy/paste, OSC 52, terminal resizing, and clean shutdown in repeatable integration tests.
-- [ ] Add packaging instructions and test a distributable build.
+- [x] Add packaging instructions and an automated tagged-release workflow.
+- [ ] Test packaged installers on each target OS and document platform-specific caveats.
 
 ## 2. Explore a structured Emacs-to-renderer protocol
 

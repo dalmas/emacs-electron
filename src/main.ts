@@ -59,11 +59,15 @@ function createWindow() {
   mainWindow.loadFile(path.join(__dirname, '../dist-renderer/index.html'));
 
   try {
-    ptyProcess = pty.spawn('/usr/bin/env', ['emacs', '-nw', '--eval', '(xterm-mouse-mode 1)'], {
+    const emacsArgs = ['-nw', '--eval', '(xterm-mouse-mode 1)'];
+    const command = process.platform === 'win32' ? 'emacs' : '/usr/bin/env';
+    const args = process.platform === 'win32' ? emacsArgs : ['emacs', ...emacsArgs];
+
+    ptyProcess = pty.spawn(command, args, {
       name: 'xterm-256color',
       cols: 120,
       rows: 40,
-      cwd: process.env.HOME || process.cwd(),
+      cwd: process.env.HOME || process.env.USERPROFILE || process.cwd(),
       env: {
         ...process.env,
         TERM: 'xterm-256color',
