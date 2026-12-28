@@ -13,6 +13,13 @@ if [[ ! -f "$SOURCE_DIR/configure.ac" ]]; then
   exit 1
 fi
 
+case "$SYSTEM" in
+  MINGW*|MSYS*|UCRT64*)
+    git -C "$SOURCE_DIR" config core.autocrlf false
+    git -C "$SOURCE_DIR" checkout --force HEAD -- .
+    ;;
+esac
+
 if [[ ! -x "$SOURCE_DIR/configure" ]]; then
   (cd "$SOURCE_DIR" && ./autogen.sh)
 fi
