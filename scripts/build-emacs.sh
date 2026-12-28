@@ -6,7 +6,7 @@ SOURCE_DIR="$ROOT_DIR/vendor/emacs"
 BUILD_DIR="$ROOT_DIR/build/emacs-build"
 PREFIX="$ROOT_DIR/build/emacs"
 JOBS="${EMACS_BUILD_JOBS:-2}"
-SYSTEM="$(uname -s)"
+SYSTEM="${MSYSTEM:-$(uname -s)}"
 
 if [[ ! -f "$SOURCE_DIR/configure.ac" ]]; then
   echo "GNU Emacs submodule is missing. Run: git submodule update --init --recursive" >&2
@@ -23,7 +23,7 @@ cd "$BUILD_DIR"
 
 configure_args=(--prefix="$PREFIX" --without-all)
 case "$SYSTEM" in
-  MINGW*|MSYS*)
+  MINGW*|MSYS*|UCRT64*)
     configure_args+=(--without-dbus)
     ;;
   Darwin)
@@ -39,7 +39,7 @@ make -j"$JOBS"
 make install
 
 case "$SYSTEM" in
-  MINGW*|MSYS*)
+  MINGW*|MSYS*|UCRT64*)
     emacs_exe="$PREFIX/bin/emacs.exe"
     if [[ ! -f "$emacs_exe" ]]; then
       echo "GNU Emacs build did not produce $emacs_exe" >&2
@@ -54,7 +54,7 @@ case "$SYSTEM" in
     fi
     while IFS= read -r dependency; do
       [[ -f "$dependency" ]] && cp "$dependency" "$PREFIX/bin/"
-    done < <(sed -nE 's/.*=> ([^ ]+).*/\1/p' <<< "$dependencies" | grep '^/mingw64/' | sort -u)
+    done < <(sed -nE 's/.*=> ([^ ]+).*/\1/p' <<< "$dependencies" | grep -E '^/(mingw64|ucrt64)/' | sort -u)
     ;;
 esac
 
