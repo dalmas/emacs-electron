@@ -31,7 +31,7 @@ cd "$BUILD_DIR"
 configure_args=(--prefix="$PREFIX" --without-all)
 case "$SYSTEM" in
   MINGW*|MSYS*|UCRT64*)
-    configure_args+=(--without-dbus)
+    configure_args+=(--without-dbus --with-toolkit-scroll-bars)
     ;;
   Darwin)
     configure_args+=(--without-x --without-ns)
