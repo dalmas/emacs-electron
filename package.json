@@ -6,6 +6,7 @@
   "main": "dist/main.js",
   "scripts": {
     "postinstall": "electron-rebuild -f -w node-pty",
+    "build:emacs": "bash scripts/build-emacs.sh",
     "build": "tsc && vite build",
     "start": "npm run build && electron .",
     "dist": "npm run build && electron-builder"
@@ -34,6 +35,12 @@
       "dist/**/*",
       "dist-renderer/**/*",
       "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "build/emacs",
+        "to": "emacs"
+      }
     ],
     "asarUnpack": [
       "node_modules/node-pty/**/*.node"

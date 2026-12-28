@@ -1,4 +1,5 @@
 import { app, BrowserWindow, clipboard, ipcMain } from 'electron';
+import * as fs from 'fs';
 import * as path from 'path';
 import * as pty from 'node-pty';
 
@@ -7,6 +8,49 @@ let ptyProcess: pty.IPty | null = null;
 let ptyDataListener: pty.IDisposable | null = null;
 let rendererReady = false;
 let startupBuffer: string[] = [];
+
+function getBundledEmacs(): { command: string; env: NodeJS.ProcessEnv } | null {
+  if (!app.isPackaged) {
+    return null;
+  }
+
+  const emacsRoot = path.join(process.resourcesPath, 'emacs');
+  const command = path.join(
+    emacsRoot,
+    'bin',
+    process.platform === 'win32' ? 'emacs.exe' : 'emacs',
+  );
+  if (!fs.existsSync(command)) {
+    throw new Error(`Bundled GNU Emacs executable not found: ${command}`);
+  }
+
+  const shareRoot = path.join(emacsRoot, 'share', 'emacs');
+  const version = fs.readdirSync(shareRoot).find((entry) =>
+    fs.existsSync(path.join(shareRoot, entry, 'lisp')),
+  );
+  if (!version) {
+    throw new Error(`Bundled GNU Emacs Lisp runtime not found: ${shareRoot}`);
+  }
+
+  const emacsLibexec = path.join(emacsRoot, 'libexec', 'emacs', version);
+  const execPaths = fs.existsSync(emacsLibexec)
+    ? fs.readdirSync(emacsLibexec, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => path.join(emacsLibexec, entry.name))
+    : [];
+  const binPath = path.join(emacsRoot, 'bin');
+
+  return {
+    command,
+    env: {
+      EMACSLOADPATH: path.join(shareRoot, version, 'lisp'),
+      EMACSDATA: path.join(shareRoot, version, 'etc'),
+      EMACSDOC: path.join(shareRoot, version, 'etc'),
+      ...(execPaths.length > 0 ? { EMACSPATH: execPaths.join(path.delimiter) } : {}),
+      PATH: [binPath, process.env.PATH].filter(Boolean).join(path.delimiter),
+    },
+  };
+}
 
 function stopPty() {
   ptyDataListener?.dispose();
@@ -60,8 +104,12 @@ function createWindow() {
 
   try {
     const emacsArgs = ['-nw', '--eval', '(xterm-mouse-mode 1)'];
-    const command = process.platform === 'win32' ? 'emacs' : '/usr/bin/env';
-    const args = process.platform === 'win32' ? emacsArgs : ['emacs', ...emacsArgs];
+    const bundledEmacs = getBundledEmacs();
+    const command = bundledEmacs?.command
+      ?? (process.platform === 'win32' ? 'emacs' : '/usr/bin/env');
+    const args = bundledEmacs || process.platform === 'win32'
+      ? emacsArgs
+      : ['emacs', ...emacsArgs];
 
     ptyProcess = pty.spawn(command, args, {
       name: 'xterm-256color',
@@ -70,6 +118,7 @@ function createWindow() {
       cwd: process.env.HOME || process.env.USERPROFILE || process.cwd(),
       env: {
         ...process.env,
+        ...bundledEmacs?.env,
         TERM: 'xterm-256color',
         COLORTERM: 'truecolor',
       },

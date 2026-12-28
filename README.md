@@ -7,10 +7,10 @@ This is a terminal-based prototype, not a native web editor: Emacs still owns th
 ## Requirements
 
 - Node.js 22 or newer and npm
-- GNU Emacs available as `emacs` on `PATH`
+- GNU Emacs available as `emacs` on `PATH` for development
 - A desktop environment supported by Electron
 
-The launcher expects GNU Emacs to be available as `emacs` on `PATH` (on Windows, `emacs.exe` must be on `PATH`).
+Packaged desktop releases bundle a terminal-only GNU Emacs build together with its standard Lisp runtime and packages. During development, the app continues to launch the system Emacs from `PATH`.
 
 ## Run
 
@@ -29,16 +29,26 @@ npm run build
 
 Pull requests and pushes to `main` run a build on Linux, macOS, and Windows.
 
-The GitHub Actions workflow builds an AppImage for Linux, a DMG for macOS, and an NSIS installer for Windows. To start a release, push a version tag:
+The GitHub Actions workflow builds GNU Emacs from the `vendor/emacs` submodule for each target, then builds an AppImage for Linux, a DMG for macOS, and an NSIS installer for Windows. The bundled Emacs disables optional libraries and graphical backends where supported; it still includes the Lisp runtime and standard packages required to run Emacs. To start a release, push a version tag:
 
 ```sh
 git tag v0.1.0
 git push origin v0.1.0
 ```
 
-The workflow also supports manual runs from the **Actions → Release** page when given an existing `v*` tag. It builds each platform installer and creates a **draft** GitHub Release with the artifacts attached; review and publish the draft when ready. The installers are unsigned, and GNU Emacs is a separate prerequisite that must be installed on the target machine and available on `PATH`.
+The workflow also supports manual runs from the **Actions → Release** page when given an existing `v*` tag. It builds each platform installer and creates a **draft** GitHub Release with the artifacts attached; review and publish the draft when ready. The installers are unsigned.
 
 The Linux AppImage is built on Ubuntu 22.04 to keep its native `node-pty` addon compatible with older glibc-based distributions.
+
+To build a local installer, initialize the source submodule and build Emacs before packaging:
+
+```sh
+git submodule update --init --recursive
+npm run build:emacs
+npm run dist
+```
+
+The Emacs build requires Autoconf, Texinfo, GNU Make, a C compiler, and platform-specific build dependencies. On Windows, run the build from an MSYS2 MINGW64 environment with the packages listed in `.github/workflows/release.yml`.
 
 The app starts Emacs in the home directory. Emacs’s normal configuration is loaded. Emacs terminal colors are rendered by xterm.js; the terminal background is transparent so Emacs-provided background colors can show through. Set the default Emacs face in your Emacs configuration to customize its colors, for example:
 

@@ -43,6 +43,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref }}
+          submodules: recursive
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -52,6 +53,33 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Install GNU Emacs build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y autoconf texinfo libgmp-dev libncurses-dev
+
+      - name: Install GNU Emacs build dependencies
+        if: runner.os == 'macOS'
+        run: brew install autoconf texinfo gmp
+
+      - name: Set up MSYS2 for GNU Emacs
+        if: runner.os == 'Windows'
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: >-
+            base-devel
+            texinfo
+            mingw-w64-x86_64-toolchain
+            mingw-w64-x86_64-gmp
+            mingw-w64-x86_64-xpm-nox
+
+      - name: Build bundled GNU Emacs
+        run: bash scripts/build-emacs.sh
+        shell: ${{ runner.os == 'Windows' && 'msys2 {0}' || 'bash' }}
 
       - name: Set package version from release tag
         shell: bash
@@ -99,5 +127,5 @@ jobs:
           body: |
             Automated desktop builds for Emacs Electron.
 
-            GNU Emacs must be installed separately and available on PATH.
+            Each installer bundles a terminal-only GNU Emacs build and its standard Lisp runtime.
             These installers are not code-signed; your operating system may show a security warning.
