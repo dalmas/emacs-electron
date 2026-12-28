@@ -78,8 +78,13 @@ jobs:
             mingw-w64-x86_64-xpm-nox
 
       - name: Build bundled GNU Emacs
+        if: runner.os != 'Windows'
         run: bash scripts/build-emacs.sh
-        shell: ${{ runner.os == 'Windows' && 'msys2 {0}' || 'bash' }}
+
+      - name: Build bundled GNU Emacs on Windows
+        if: runner.os == 'Windows'
+        run: bash scripts/build-emacs.sh
+        shell: msys2 {0}
 
       - name: Set package version from release tag
         shell: bash
