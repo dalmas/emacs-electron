@@ -74,6 +74,7 @@ jobs:
             base-devel
             autoconf
             automake
+            git
             libtool
             texinfo
             mingw-w64-ucrt-x86_64-toolchain
