@@ -72,6 +72,9 @@ jobs:
           update: true
           install: >-
             base-devel
+            autoconf
+            automake
+            libtool
             texinfo
             mingw-w64-ucrt-x86_64-toolchain
             mingw-w64-ucrt-x86_64-gmp
