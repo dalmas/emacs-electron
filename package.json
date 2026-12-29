@@ -8,6 +8,7 @@
     "postinstall": "electron-rebuild -f -w node-pty",
     "build:emacs": "bash scripts/build-emacs.sh",
     "build": "tsc && vite build",
+    "test": "tsc && node --test test",
     "start": "npm run build && electron .",
     "dist": "npm run build && electron-builder"
   },

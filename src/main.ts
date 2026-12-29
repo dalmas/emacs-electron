@@ -2,10 +2,11 @@ import { app, BrowserWindow, clipboard, ipcMain } from 'electron';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as pty from 'node-pty';
+import { registerWindowClose, stopPty as stopPtySession } from './pty-lifecycle';
+import type { PtyLifecycleState } from './pty-lifecycle';
 
 let mainWindow: BrowserWindow | null = null;
-let ptyProcess: pty.IPty | null = null;
-let ptyDataListener: pty.IDisposable | null = null;
+const ptyState: PtyLifecycleState<pty.IPty> = { process: null, dataListener: null };
 let rendererReady = false;
 let startupBuffer: string[] = [];
 
@@ -53,12 +54,7 @@ function getBundledEmacs(): { command: string; env: NodeJS.ProcessEnv } | null {
 }
 
 function stopPty() {
-  ptyDataListener?.dispose();
-  ptyDataListener = null;
-
-  const process = ptyProcess;
-  ptyProcess = null;
-  process?.kill();
+  stopPtySession(ptyState);
 }
 
 function createWindow() {
@@ -75,10 +71,13 @@ function createWindow() {
     },
   });
 
-  mainWindow.on('close', () => {
-    mainWindow = null;
-    stopPty();
-  });
+  registerWindowClose(
+    (listener) => mainWindow?.on('close', listener),
+    () => {
+      mainWindow = null;
+    },
+    stopPty,
+  );
 
   mainWindow.webContents.on('before-input-event', (event, input) => {
     if (input.type === 'keyDown') {
@@ -111,7 +110,7 @@ function createWindow() {
       ? emacsArgs
       : ['emacs', ...emacsArgs];
 
-    ptyProcess = pty.spawn(command, args, {
+    ptyState.process = pty.spawn(command, args, {
       name: 'xterm-256color',
       cols: 120,
       rows: 40,
@@ -123,12 +122,12 @@ function createWindow() {
         COLORTERM: 'truecolor',
       },
     });
-    console.log('[main] PTY spawned PID:', ptyProcess.pid);
+    console.log('[main] PTY spawned PID:', ptyState.process.pid);
   } catch (err) {
     console.error('[main] Failed to spawn emacs:', err);
   }
 
-  ptyDataListener = ptyProcess?.onData((data) => {
+  ptyState.dataListener = ptyState.process?.onData((data) => {
     const window = mainWindow;
     if (!window || window.isDestroyed() || window.webContents.isDestroyed()) {
       return;
@@ -141,11 +140,11 @@ function createWindow() {
     }
   }) ?? null;
 
-  ptyProcess?.onExit(({ exitCode, signal }) => {
+  ptyState.process?.onExit(({ exitCode, signal }) => {
     console.log('[main] PTY exited:', exitCode, signal);
-    ptyDataListener?.dispose();
-    ptyDataListener = null;
-    ptyProcess = null;
+    ptyState.dataListener?.dispose();
+    ptyState.dataListener = null;
+    ptyState.process = null;
     app.quit();
   });
 }
@@ -160,12 +159,12 @@ ipcMain.on('emacs:ready', () => {
 });
 
 ipcMain.on('emacs:input', (_event, data: string) => {
-  ptyProcess?.write(data);
+  ptyState.process?.write(data);
 });
 
 ipcMain.on('emacs:resize', (_event, { cols, rows }: { cols: number; rows: number }) => {
   if (cols > 0 && rows > 0) {
-    ptyProcess?.resize(cols, rows);
+    ptyState.process?.resize(cols, rows);
   }
 });
 

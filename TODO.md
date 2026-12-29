@@ -4,7 +4,7 @@ The current app is a working Emacs-in-a-terminal prototype. Keep the PTY/xterm.j
 
 ## 1. Stabilize the prototype
 
-- [ ] Add focused tests for keyboard-sequence translation, clipboard handling, PTY shutdown, and window-close behavior.
+- [x] Add focused tests for keyboard-sequence translation, clipboard handling, PTY shutdown, and window-close behavior.
 - [ ] Improve startup diagnostics for missing Emacs, PTY spawn failures, and renderer load failures.
 - [ ] Verify keyboard shortcuts and mouse behavior across Linux desktop environments; document platform-specific limitations.
 - [ ] Exercise copy/paste, OSC 52, terminal resizing, and clean shutdown in repeatable integration tests.
