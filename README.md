@@ -25,6 +25,8 @@ npm start
 npm run build
 ```
 
+On startup failures, the app displays a diagnostic dialog. Development runs require GNU Emacs on `PATH`; packaged builds use their bundled Emacs runtime. If the interface fails to load while running from source, rebuild it with `npm run build`.
+
 ## Desktop releases
 
 Pull requests and pushes to `main` run a build on Linux, macOS, and Windows.
