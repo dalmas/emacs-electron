@@ -86,6 +86,16 @@ GNU Emacs (-nw)
 - OSC 52 clipboard writes from terminal output are decoded and sent to Electron’s system clipboard API.
 - The xterm viewport scrollbar is hidden; terminal scrolling remains available.
 
+### Linux desktop behavior and verification
+
+The desktop environment or window manager may consume global shortcuts before Electron receives them. Super-key shortcuts, Alt+Tab, workspace-switch bindings, and commonly Alt+F4 therefore may not reach Emacs; their bindings vary by desktop and user configuration. Ctrl+Shift+C/V are app-level clipboard shortcuts and do not reach Emacs. Keyboard translation uses Electron's key value, so behavior can also vary with keyboard layout.
+
+Mouse input follows the xterm.js/PTY path, not native GUI Emacs events. Emacs must have terminal mouse reporting enabled (`xterm-mouse-mode`, enabled at app startup); supported clicks, drags, and wheel events depend on the terminal mouse mode. Native GUI behaviors such as desktop-specific gestures and primary-selection conventions are not provided by this terminal interface.
+
+The automated `npm test` suite verifies key-sequence translation, but does not test compositor shortcut delivery or live mouse input. Validation for this change ran in GNOME Shell 48.7 on Wayland; KDE Plasma and Xfce were not available, and no GUI input automation was present. Cross-desktop behavior is consequently not certified.
+
+To extend the manual check on each desktop/session, run `npm start` and verify Emacs commands such as Ctrl+X Ctrl+S and Alt+X, Ctrl+Shift+C/V copy and paste, mouse click/drag/wheel behavior in a buffer, and the desktop's own Alt+Tab/Alt+F4/workspace shortcuts. Record the desktop version, session type (X11 or Wayland), and any shortcuts consumed by the compositor.
+
 ## Project scope
 
 The current milestone is the Emacs-in-a-terminal proof of concept. It does not yet expose Emacs buffers, faces, overlays, or completion UI as structured web components. A future custom protocol could provide those richer UI integrations while retaining the PTY implementation as a fallback.
